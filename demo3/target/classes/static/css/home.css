@@ -1,0 +1,579 @@
+/* 让页面整体（浏览器窗口）高度撑满，并去掉默认边距 */
+html, body {
+    height: 100%;             /* 整个页面高度 = 视口高度 */
+    margin: 0;                /* 去掉 body 默认外边距 */
+    padding: 0;               /* 去掉默认内边距 */
+}
+
+/* 整个主页面容器：放背景图、整体字体颜色等 */
+.home-page {
+    position: relative;       /* 让内部 absolute 元素（例如顶部横幅）以它为参照 */
+    height: 100vh;            /* 视口高度 100%，刚好一屏 */
+    width: 100%;              /* 水平铺满 */
+    background: url("../img/main-bg.png") center/cover no-repeat fixed;
+    /* ↑ 背景图路径；居中(center)；按比例铺满(cover)；不平铺(no-repeat)；固定在视口上(fixed) */
+
+    color: #eaf6ff;           /* 页面默认字体颜色（浅蓝白） */
+    font-family: "Microsoft YaHei", system-ui, Arial;  /* 默认字体 */
+}
+
+/* 顶部横幅整体容器：用于把图片固定在顶部中间 */
+.top-banner {
+    position: absolute;       /* 脱离文档流，悬浮在页面上 */
+    top: 0;                   /* 贴着顶部 */
+    left: 50%;                /* 横向基准点在页面中间 */
+    transform: translateX(-50%); /* 往左平移自己宽度的 50%，实现水平居中 */
+    width: 100%;              /* 占满宽度（方便居中对齐） */
+    display: flex;            /* 使用 flex 布局 */
+    justify-content: center;  /* 子元素（图片）水平居中 */
+    pointer-events: none;     /* 鼠标事件穿透，不挡住下面的点击（如不需要可删） */
+}
+
+/* 顶部横幅里的图片本身样式 */
+.top-banner img {
+    max-width: 80%;           /* 最大宽度 = 页面宽度的 80%，防止太宽 */
+    height: auto;             /* 高度按比例自适应 */
+    display: block;           /* 去掉图片默认的行内空隙 */
+}
+
+/* 主体区域：横向摆放左侧栏 + 右侧主区域，并给顶部横幅留空间 */
+.layout {
+    position: relative;       /* 以后需要相对定位时的参照 */
+    height: 100%;             /* 高度充满 home-page 剩余区域 */
+    display: flex;            /* 左右分栏布局 */
+    padding-top: 80px;       /* 给顶部横幅留出 100px 的空间（可根据实际效果调整） */
+    padding-bottom: 120px;    /* ✅ 为底部四个按钮预留空间，主内容区整体上移 */
+    box-sizing: border-box;   /* 计算宽高时把 padding 也算进去，避免超出 */
+}
+
+/* 左侧整体容器：包括操作栏 + 信息栏 + 系统栏 */
+.left-panel {
+    width: 280px;  /* 默认宽度 */
+    flex-shrink: 0; /* 防止被挤压 */
+    /* 其余保持不变 */
+    height: calc(100vh - 110px);
+    margin-left: 10px;
+    padding-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: width 0.3s; /* 添加过渡动画 */
+}
+
+/* 公共面板样式：操作栏与信息栏的外观 */
+.panel {
+    background: rgba(3, 32, 60, 0.78);                /* 面板主体背景（半透明深蓝） */
+    border: 1px solid rgba(135, 200, 255, 0.5);       /* 边框亮蓝色，提亮轮廓 */
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);           /* 外阴影，有浮起感 */
+    display: flex;                                    /* 内部再做上下布局 */
+    flex-direction: column;                           /* 头部 + 内容 纵向排布 */
+}
+
+/* 操作栏：占高度多一点（1.2 份） */
+.panel-op {
+    flex: 1.2;             /* 在 left-panel 中分得更高的空间 */
+}
+
+/* 信息栏：占高度略少一点（1 份） */
+.panel-info {
+    flex: 1.2;               /* 正常高度份额 */
+}
+
+/* 面板顶部的标题条（“操作栏”、“信息栏”） */
+.panel-header {
+    height: 32px;          /* 标题栏高度 */
+    line-height: 32px;     /* 行高 = 高度，实现垂直居中 */
+    padding: 0 10px;       /* 左右内边距 */
+    font-size: 16px;       /* 标题文字大小 */
+    background: linear-gradient(90deg, #0b4a7c, #3d79ad); /* 渐变蓝背景 */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);   /* 底部细线，和内容区分隔开 */
+}
+
+/* 面板内容区：真正放信息的地方 */
+.panel-body {
+    flex: 1;                             /* 占据面板剩余所有高度 */
+    background: rgba(5, 20, 40, 0.6);    /* 内部背景，略深一点的半透明蓝 */
+    padding: 8px;                        /* 内边距，内容不会贴边 */
+    overflow: auto;                      /* 内容超出时出现滚动条 */
+}
+
+/* 底部“系统栏”整体区域 */
+.system-bar {
+    margin-top: 4px;                         /* 与上面的信息栏留一点距离 */
+    padding: 6px 8px 10px;                   /* 内边距：上左右下 */
+    background: rgba(3, 32, 60, 0.9);        /* 系统栏背景稍微更深一点 */
+    border: 1px solid rgba(135, 200, 255, 0.6); /* 较亮边框强调区域 */
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.6);  /* 阴影，类似面板效果 */
+}
+
+/* “系统栏”这几个文字 */
+.system-title {
+    font-size: 14px;            /* 字体大小 */
+    margin-bottom: 4px;         /* 文字与按钮区之间的距离 */
+}
+
+/* 放 6 个按钮的网格布局：3 列 2 行 */
+.system-buttons {
+    display: grid;              /* 使用 grid 布局 */
+    grid-template-columns: repeat(3, 1fr); /* 3 列，平均分宽度 */
+    grid-row-gap: 10px;         /* 行间距 */
+    grid-column-gap: 10px;      /* 列间距 */
+    justify-items: center;      /* 每个按钮在自己的网格中水平居中 */
+}
+
+/* 单个系统按钮的外观 */
+.sys-btn {
+    width: 60px;                /* 按钮宽度 */
+    height: 60px;               /* 按钮高度 */
+    border-radius: 8px;         /* 圆角 */
+    border: 1px solid rgba(135, 200, 255, 0.7); /* 边框颜色 */
+    background: rgba(10, 60, 90, 0.7);          /* 按钮背景（半透明深蓝） */
+
+    display: flex;              /* 用 flex 让图标居中 */
+    align-items: center;        /* 垂直居中 */
+    justify-content: center;    /* 水平居中 */
+
+    cursor: pointer;            /* 鼠标变成小手 */
+    padding: 0;                 /* 去掉按钮内部默认 padding */
+    outline: none;              /* 去掉被选中时的外边框（蓝边） */
+
+    transition:                 /* 鼠标悬浮时的动画效果 */
+            transform 0.12s ease,
+            box-shadow 0.12s ease,
+            background 0.12s ease;
+}
+
+/* 按钮里的图标图片 */
+.sys-btn img {
+    max-width: 70%;             /* 图标宽度不超过按钮的 70% */
+    max-height: 70%;            /* 高度同理，保持留白 */
+    display: block;             /* 去掉行内空隙 */
+}
+
+/* 鼠标悬浮在按钮上的效果 */
+.sys-btn:hover {
+    transform: translateY(-2px);                /* 稍微抬起一点 */
+    box-shadow: 0 0 10px rgba(120, 220, 255, 0.8); /* 外发光一样的阴影 */
+    background: rgba(15, 80, 120, 0.85);        /* 背景颜色稍微变亮一点 */
+}
+
+/* 右侧主内容区域：预留给地图、视频等 */
+.main-area {
+    flex: 1;                                    /* 在横向布局中占满剩余空间 */
+    margin-left: 5px;                          /* 与左侧栏间距 */
+    margin-right: 10px;                         /* 右边与页面边缘的间距 */
+    border-radius: 10px;                        /* 边角圆润 */
+    border: 1px solid rgba(120, 200, 255, 0.4); /* 边框颜色 */
+    background: rgba(4, 20, 40, 0.5);           /* 半透明深蓝背景 */
+    backdrop-filter: blur(3px);                 /* 背景模糊一点点，玻璃感（某些浏览器才支持） */
+}
+/* 底部功能按钮条 */
+.bottom-actions {
+    position: absolute;
+    /* 关键改动：不再写死 left: 400px，而是基于左侧栏宽度 + 间隙 */
+    left: 450px;  /* 280px(左栏) + 10px(左边距) + 20px(间隙) */
+    right: 20px;  /* 距离右边固定 20px，不再是 150px 这种大数值 */
+    bottom: 20px; /* 距离底部稍微紧凑一点 */
+    height: 60px; /* 限制高度，防止太高挡住内容 */
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* 左右两端对齐 */
+    pointer-events: none; /* 让布局层本身不阻挡点击（如果按钮有空隙的话） */
+}
+
+/* 恢复按钮的点击事件 */
+.bottom-actions > * {
+    pointer-events: auto;
+}
+
+/* 放 3 个蓝色按钮的一组容器 */
+.bottom-main-buttons {
+    display: flex;
+    align-items: center;
+    gap: 40px; /* 间隙改小，更紧凑 */
+    flex: 1;   /* 占满剩余空间 */
+    margin-right: 20px; /* 和急停按钮保持距离 */
+    overflow: visible; /* 防止溢出 */
+}
+
+/* 三个蓝色椭圆按钮 */
+.action-btn {
+    flex: 1;             /* 关键：三个按钮平分空间 */
+    min-width: 120px;    /* 允许缩得更小 */
+    max-width: 300px;    /* 最大不超过 300px */
+    padding: 0 10px;     /* 内边距改小 */
+    height: 48px;        /* 固定高度 */
+    line-height: 48px;   /* 文字垂直居中 */
+    white-space: nowrap; /* 文字不换行 */
+    overflow: hidden;    /* 超出省略 */
+    text-overflow: ellipsis;
+
+    font-size: 14px;     /* 默认字体稍微改小以适应 */
+    border-radius: 24px;
+    /* 背景和边框保持不变... */
+    background: radial-gradient(circle at 50% 0, rgba(255,255,255,0.35), rgba(0,90,170,0.95));
+    border: 1px solid rgba(120, 200, 255, 0.8);
+    color: #eaf6ff;
+    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 16px rgba(120, 220, 255, 0.9);
+    filter: brightness(1.05);
+}
+
+
+/* 红色急停按钮 */
+.emergency-btn {
+    flex: 0 0 auto; /* 不许压缩 */
+    height: 48px;
+    min-width: 100px;
+    padding: 10px 20px;
+    border-radius: 6px;     /* 直角更明显一点 */
+    border: 1px solid #ff7b7b;
+    background: linear-gradient(180deg, #ff6565, #c81212); /* 红色渐变 */
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: bold;      /* 加粗，显得更重要 */
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(255, 80, 80, 0.8);
+    outline: none;
+
+    transition:
+            transform 0.08s ease,
+            box-shadow 0.08s ease,
+            filter 0.08s ease;
+}
+
+/* 急停按钮悬浮效果（更明显一点） */
+.emergency-btn:hover {
+    transform: translateY(-1px) scale(1.02);
+    box-shadow: 0 0 18px rgba(255, 120, 120, 1);
+    filter: brightness(1.05);
+}
+/* ====== GPR 三维重建视图样式 ====== */
+
+.gpr-panel {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+.gpr-panel.hidden {
+    display: none;
+}
+
+.gpr-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+#gprStatus.gpr-status {
+    margin-left: 10px;
+    font-size: 13px;
+    color: #a8e0ff;
+}
+
+#gprStatus.gpr-status.error {
+    color: #ff8080;
+}
+
+#gprStatus.gpr-status.success {
+    color: #8bff8b;
+}
+
+.gpr-controls input[type="text"],
+.gpr-controls select {
+    flex: 0 0 auto;
+    min-width: 200px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(120, 200, 255, 0.6);
+    background: rgba(3, 20, 40, 0.8);
+    color: #eaf6ff;
+}
+
+
+.gpr-controls button {
+    padding: 6px 14px;
+    border-radius: 4px;
+    border: 1px solid rgba(120, 200, 255, 0.8);
+    background: linear-gradient(90deg, #0b4a7c, #3d79ad);
+    color: #eaf6ff;
+    cursor: pointer;
+}
+
+.gpr-controls button:hover {
+    filter: brightness(1.1);
+}
+
+.gpr-views {
+    flex: 1;
+    display: grid;
+    /* 默认大屏：1:1:2 的比例 */
+    grid-template-columns: 1fr 1fr 2fr;
+    gap: 10px;
+    min-height: 0;
+}
+
+.gpr-view {
+    position: relative;
+    background: rgba(4, 20, 40, 0.8);
+    border: 1px solid rgba(120, 200, 255, 0.4);
+    border-radius: 8px;
+    padding: 6px;
+    box-sizing: border-box;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.gpr-view h3 {
+    margin: 0 0 4px 0;
+    font-size: 14px;
+}
+
+.gpr-view canvas {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    background: black;
+    display: block;
+}
+
+.gpr-view-3d #threeContainer {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+}
+/* ============ 4. 媒体查询：适配笔记本小屏幕 ============ */
+
+/* 当屏幕宽度小于 1400px 或高度小于 800px 时 */
+@media screen and (max-width: 1400px), screen and (max-height: 800px) {
+
+    /* 1. 缩小左侧栏 */
+    .left-panel {
+        width: 220px;
+    }
+
+    /* 2. 调整底部按钮栏的左边距 */
+    .bottom-actions {
+        left: 300px; /* 220px + 20px */
+        bottom: 10px;
+    }
+
+    /* 3. 调整主区域底部留白，给按钮腾出空间 */
+    .layout {
+        padding-bottom: 80px; /* 从 120px 减小 */
+        padding-top: 60px;    /* 顶部横幅留白也减小 */
+    }
+
+    /* 4. 缩小顶部 Banner 图片 */
+    .top-banner img {
+        max-width: 60%;
+    }
+
+    /* 5. 按钮文字变小 */
+    .action-btn {
+        font-size: 12px;
+        letter-spacing: 1px;
+        height: 40px;
+        line-height: 40px;
+    }
+    .emergency-btn {
+        height: 40px;
+        font-size: 14px;
+    }
+
+    /* 6. 系统栏图标变小 */
+    .sys-btn {
+        width: 50px;
+        height: 50px;
+    }
+}
+
+/* 针对特别窄的屏幕（竖屏或分屏），强制将 3D 视图换行 */
+@media screen and (max-width: 1000px) {
+    .gpr-views {
+        /* 改为两行布局：上面两个 2D，下面一个 3D */
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+    }
+    /* 让第3个元素（3D视图）跨两列，占满第二行 */
+    .gpr-view-3d {
+        grid-column: 1 / -1;
+    }
+}
+/* ✅ [新增] 标注按钮的小型样式 */
+.action-btn-small {
+    padding: 6px 12px;
+    font-size: 13px;
+    background: rgba(10, 60, 90, 0.8);
+    border: 1px solid rgba(120, 200, 255, 0.6);
+    color: #eaf6ff;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+/* 按钮激活状态（开启时变亮） */
+.action-btn-small.active {
+    background: rgba(0, 150, 255, 0.8);
+    color: #fff;
+    box-shadow: 0 0 8px rgba(0, 150, 255, 0.6);
+    border-color: #fff;
+}
+/* ====== 机器人控制面板布局 ====== */
+.robot-panel {
+    width: 100%;
+    height: 100%;
+    display: flex;       /* 左右分栏 */
+    gap: 8px;
+    padding: 8px;
+    box-sizing: border-box;
+}
+
+.robot-panel.hidden {
+    display: none !important; /* 强制隐藏 */
+}
+
+/* 左侧列 (占 70%) */
+.robot-left-col {
+    flex: 7;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* 右侧列 (占 30%) */
+.robot-right-col {
+    flex: 3;
+}
+
+/* 占位符样式 (虚线框 + 文字居中) */
+.placeholder-box {
+    border: 2px dashed rgba(120, 200, 255, 0.4);
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(120, 200, 255, 0.6);
+    text-align: center;
+}
+
+/* 左上：显示区域 */
+.nav-display-area {
+    flex: 1.5; /* 上半部分稍微高一点 */
+}
+
+/* 左下：运动控制区域容器 */
+.nav-control-area {
+    flex: 1;
+    background: rgba(5, 30, 50, 0.6);
+    border: 1px solid rgba(100, 180, 255, 0.3);
+    border-radius: 8px;
+
+    /* 🔥 核心改动：变为水平 Flex 布局 */
+    display: flex;
+    flex-direction: row;
+    gap: 5px;           /* 三块区域之间的间隙 */
+    padding: 10px;
+    align-items: stretch; /* 让三块区域高度一致 */
+}
+
+/* 控制盘 (3x3 布局) */
+.control-pad {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pad-row {
+    display: flex;
+    gap: 4px;
+}
+
+.pad-cell {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 方向按钮样式 */
+.dir-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    border: 2px solid rgba(0, 200, 255, 0.5);
+    background: linear-gradient(145deg, #1a4a6d, #0d2a40);
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+    transition: all 0.1s;
+}
+
+.dir-btn:active {
+    transform: scale(0.95);
+    background: #00ccff;
+    box-shadow: 0 0 15px #00ccff;
+}
+
+/* 停止按钮 (红色) */
+.stop-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%; /* 圆形 */
+    border: 2px solid #ff4d4d;
+    background: radial-gradient(circle, #ff6666, #990000);
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(255, 0, 0, 0.3);
+}
+
+.stop-btn:active {
+    transform: scale(0.95);
+    box-shadow: 0 0 15px red;
+}
+
+.control-label {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #aaa;
+}
+/* 2. 新增：三个子区域通用样式 */
+.motion-sub-col {
+    flex: 1; /* 三块区域平分宽度 (1:1:1) */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+/* 3. 新增：内部的小型占位符样式 (虚线框) */
+.placeholder-box-small {
+    border: 1px dashed rgba(120, 200, 255, 0.3);
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 6px;
+}
+
+.placeholder-text-small {
+    font-size: 12px;
+    color: rgba(120, 200, 255, 0.5);
+    text-align: center;
+}

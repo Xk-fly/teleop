@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>巡检机器人作业平台</title>
+    <link rel="stylesheet" href="/css/home.css" />
+</head>
+<body>
+<div class="home-page">
+    <div class="top-banner">
+        <img src="/img/title.png" alt="巡检机器人作业平台" />
+    </div>
+
+    <div class="layout">
+        <aside class="left-panel">
+            <section class="panel panel-op">
+                <div class="panel-header">操作栏</div>
+                <div class="panel-body" id="operationArea">
+                </div>
+            </section>
+
+            <section class="panel panel-info">
+                <div class="panel-header">信息栏</div>
+                <div class="panel-body" id="infoArea">
+                </div>
+            </section>
+
+            <section class="system-bar">
+                <div class="system-title">系统栏</div>
+                <div class="system-buttons">
+                    <button class="sys-btn">
+                        <img src="/img/icon-chart.png" alt="统计" />
+                    </button>
+                    <button class="sys-btn">
+                        <img src="/img/icon-hand.png" alt="控制" />
+                    </button>
+                    <button class="sys-btn">
+                        <img src="/img/icon-robot.png" alt="设备" />
+                    </button>
+                    <button class="sys-btn">
+                        <img src="/img/icon-home.png" alt="首页" />
+                    </button>
+                    <button class="sys-btn">
+                        <img src="/img/icon-gear.png" alt="设置" />
+                    </button>
+                    <button class="sys-btn">
+                        <img src="/img/jiqigou.png" alt="机器狗" />
+                    </button>
+                </div>
+            </section>
+        </aside>
+
+        <main class="main-area" id="mainArea">
+
+            <div id="gprPanel" class="gpr-panel hidden">
+                <div class="gpr-controls">
+                    <label for="folderPathInput">数据文件夹路径（服务器上）：</label>
+                    <input type="text" id="folderPathInput" placeholder="例如：/mnt/e/Software/IdeaProjects/demo3/data" />
+
+                    <label for="segmentSelect">剖面：</label>
+                    <select id="segmentSelect" disabled>
+                        <option value="">未加载</option>
+                    </select>
+
+                    <button id="btnStartGpr">开始处理</button>
+                    <button id="btnToggleAnnotation" class="action-btn-small">显示标注: OFF</button>
+                    <span id="gprStatus" class="gpr-status"></span>
+                </div>
+
+                <div class="gpr-views">
+                    <div class="gpr-view">
+                        <h3>原始二维剖面（第一段）</h3>
+                        <canvas id="raw2dCanvas"></canvas>
+                    </div>
+                    <div class="gpr-view">
+                        <h3>偏移后二维剖面（第一段）</h3>
+                        <canvas id="mig2dCanvas"></canvas>
+                    </div>
+                    <div class="gpr-view gpr-view-3d">
+                        <h3>三维视图（偏移后数据）</h3>
+                        <div id="threeContainer"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="robotNavPanel" class="robot-panel hidden" style="display: none;">
+                <div class="robot-left-col">
+                    <div class="nav-display-area placeholder-box">
+                        <span class="placeholder-text">【左上】显示区域<br>(地图/摄像头流预留)</span>
+                    </div>
+
+                    <div class="nav-control-area">
+
+                        <div class="motion-sub-col">
+                            <div class="control-pad">
+                                <div class="pad-row">
+                                    <div class="pad-cell"></div>
+                                    <div class="pad-cell"><button class="dir-btn" id="btnMoveForward">▲</button></div>
+                                    <div class="pad-cell"></div>
+                                </div>
+                                <div class="pad-row">
+                                    <div class="pad-cell"><button class="dir-btn" id="btnTurnLeft">◀</button></div>
+                                    <div class="pad-cell"><button class="stop-btn" id="btnStopMove">STOP</button></div>
+                                    <div class="pad-cell"><button class="dir-btn" id="btnTurnRight">▶</button></div>
+                                </div>
+                                <div class="pad-row">
+                                    <div class="pad-cell"></div>
+                                    <div class="pad-cell"><button class="dir-btn" id="btnMoveBackward">▼</button></div>
+                                    <div class="pad-cell"></div>
+                                </div>
+                                <div class="pad-row">
+                                    <div class="pad-cell"><button class="dir-btn" id="btnStrafeLeft" style="font-size: 14px;">⇠</button></div>
+                                    <div class="pad-cell"></div>
+                                    <div class="pad-cell"><button class="dir-btn" id="btnStrafeRight" style="font-size: 14px;">⇢</button></div>
+                                </div>
+                            </div>
+                            <div class="control-label">基础运动</div>
+                        </div>
+
+                        <div class="motion-sub-col placeholder-box-small">
+                            <span class="placeholder-text-small">云台控制<br>(预留)</span>
+                        </div>
+
+                        <div class="motion-sub-col placeholder-box-small">
+                            <span class="placeholder-text-small">速度仪表<br>(预留)</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="robot-right-col placeholder-box">
+                    <span class="placeholder-text">【右侧】功能按钮区域<br>(一键返航/巡航模式等)</span>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <div class="bottom-actions">
+        <div class="bottom-main-buttons">
+            <button class="action-btn" id="btnRobotNav">机器人控制与导航</button>
+            <button class="action-btn" id="btnPathFault">路径查找及故障定点</button>
+            <button class="action-btn" id="btn3DReconstruct">三维重建</button>
+        </div>
+        <button class="emergency-btn">急停按钮</button>
+    </div>
+
+</div>
+<script src="/js/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+<script src="/js/home.js"></script>
+</body>
+</html>
